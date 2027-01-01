@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('original_name')->nullable();
             $table->string('file_name')->nullable();
             $table->string('file_path')->nullable();
+            $table->bigInteger('file_size')->nullable();
             $table->string('mime_type')->nullable();
             $table->integer('total_pages')->nullable();
             $table->enum('status', ['pending', 'processing', 'processed', 'failed'])->nullable();
