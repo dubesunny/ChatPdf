@@ -20,6 +20,18 @@ sidebar?.querySelectorAll('a').forEach((link) => {
 const profileToggle = document.querySelector('[data-profile-toggle]');
 const profileMenu = document.querySelector('[data-profile-menu]');
 
+document.querySelector('[data-password-toggle]')?.addEventListener('click', (event) => {
+    const toggle = event.currentTarget;
+    const passwordInput = document.querySelector('[data-password-input]');
+    if (!(passwordInput instanceof HTMLInputElement)) return;
+
+    const passwordIsVisible = passwordInput.type === 'password';
+    passwordInput.type = passwordIsVisible ? 'text' : 'password';
+    toggle.setAttribute('aria-label', passwordIsVisible ? 'Hide password' : 'Show password');
+    toggle.setAttribute('aria-pressed', String(passwordIsVisible));
+    toggle.innerHTML = passwordIsVisible ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+});
+
 profileToggle?.addEventListener('click', () => {
     const isOpen = profileMenu?.classList.toggle('show') ?? false;
     profileToggle.setAttribute('aria-expanded', String(isOpen));
@@ -35,6 +47,7 @@ document.addEventListener('click', (event) => {
 const fileInput = document.querySelector('[data-file-input]');
 const filePreview = document.querySelector('[data-file-preview]');
 const dropzone = document.querySelector('[data-dropzone]');
+const uploadSubmit = document.querySelector('[data-upload-submit]');
 
 function showFilePreview(file) {
     if (!file || !filePreview) return;
@@ -42,6 +55,16 @@ function showFilePreview(file) {
     if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
         window.alert('Please choose a PDF file.');
         if (fileInput) fileInput.value = '';
+        filePreview.hidden = true;
+        if (uploadSubmit) uploadSubmit.hidden = true;
+        return;
+    }
+
+    if (file.size > 25 * 1024 * 1024) {
+        window.alert('PDF files must be 25 MB or smaller.');
+        if (fileInput) fileInput.value = '';
+        filePreview.hidden = true;
+        if (uploadSubmit) uploadSubmit.hidden = true;
         return;
     }
 
@@ -52,6 +75,10 @@ function showFilePreview(file) {
     filePreview.querySelector('[data-file-name]').textContent = file.name;
     filePreview.querySelector('[data-file-size]').textContent = size;
     filePreview.hidden = false;
+    if (uploadSubmit) {
+        uploadSubmit.hidden = false;
+        uploadSubmit.disabled = false;
+    }
 }
 
 fileInput?.addEventListener('change', () => showFilePreview(fileInput.files?.[0]));
@@ -72,7 +99,12 @@ fileInput?.addEventListener('change', () => showFilePreview(fileInput.files?.[0]
 
 dropzone?.addEventListener('drop', (event) => {
     const file = event.dataTransfer?.files?.[0];
-    if (file) showFilePreview(file);
+    if (!file || !fileInput) return;
+
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    fileInput.files = transfer.files;
+    showFilePreview(file);
 });
 
 const documentSearch = document.querySelector('[data-document-search]');
@@ -88,13 +120,12 @@ document.querySelector('[data-document-list]')?.addEventListener('click', (event
     if (!(event.target instanceof Element)) return;
 
     const deleteButton = event.target.closest('[data-delete-document]');
-    const row = deleteButton?.closest('[data-document-row]');
-    if (!row) return;
+    if (!deleteButton) return;
 
-    row.remove();
-    const count = document.querySelectorAll('[data-document-row]').length;
-    document.querySelector('[data-document-count]')?.replaceChildren(String(count));
-    document.querySelector('.count-badge')?.replaceChildren(String(count));
+    const documentName = deleteButton.getAttribute('aria-label')?.replace(/^Delete\s+/, '') ?? 'this document';
+    if (!window.confirm(`Delete ${documentName}? This will permanently remove the PDF and its saved data.`)) {
+        event.preventDefault();
+    }
 });
 
 const chatDocumentList = document.querySelector('[data-chat-document-list]');

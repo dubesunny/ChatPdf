@@ -11,8 +11,7 @@ class Document extends Model
     protected $fillable = [
         'user_id',
         'original_name',
-        'disk',
-        'file_path',
+        'file_name',
         'mime_type',
         'file_size',
         'total_pages',
@@ -42,17 +41,22 @@ class Document extends Model
 
     public function getStorageDirectoryAttribute(): string
     {
-        $userName = str_replace(
-            ' ',
-            '_',
-            $this->user->name
-        );
-
-        return "documents/{$userName}_{$this->user_id}";
+        return "documents/user_{$this->user_id}";
     }
 
     public function getStoragePathAttribute(): string
     {
         return "{$this->storage_directory}/{$this->file_name}";
+    }
+
+    public function getFormattedFileSizeAttribute(): string
+    {
+        $fileSize = (int) $this->file_size;
+
+        if ($fileSize < 1024 * 1024) {
+            return number_format(max(1, $fileSize / 1024), 0).' KB';
+        }
+
+        return number_format($fileSize / (1024 * 1024), 1).' MB';
     }
 }

@@ -8,7 +8,7 @@
     <nav class="sidebar-nav" aria-label="Main navigation">
         <a class="nav-link {{ request()->routeIs('documents.index') ? 'active' : '' }}" href="{{ route('documents.index') }}">
             <i class="bi bi-files"></i><span>Documents</span>
-            <span class="nav-count">4</span>
+            <span class="nav-count">{{ auth()->user()->documents()->count() }}</span>
         </a>
         <a class="nav-link {{ request()->routeIs('chat.index') ? 'active' : '' }}" href="{{ route('chat.index') }}">
             <i class="bi bi-chat-square-text"></i><span>Chat</span>
